@@ -28,7 +28,7 @@ QQ 用户
 环境：Python 3.11+（在 3.13 上测试），依赖只有 `aiohttp`。
 
 ```powershell
-git clone https://github.com/<your-account>/qqbot-onebot-bridge.git
+git clone https://github.com/cakegao7891/qqbot-onebot-bridge.git
 cd qqbot-onebot-bridge
 python -m pip install -r requirements.txt
 Copy-Item config.example.toml config.toml
