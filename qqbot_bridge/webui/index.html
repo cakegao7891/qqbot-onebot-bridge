@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QQ Bot Bridge 控制台</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a31;--panel2:#18223e;--line:#263252;--text:#e8eefc;--muted:#8fa0c4;--accent:#5b8cff;--accent2:#38d6b0;--danger:#ff6b7a;--warn:#ffb454;--radius:16px}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:radial-gradient(1200px 600px at 10% -10%,#1c2b56 0,#0b1020 55%);color:var(--text);font-family:"Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 20px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#5b8cff,#38d6b0);display:grid;place-items:center;font-size:21px;font-weight:800;color:#061021;box-shadow:0 8px 24px rgba(91,140,255,.35)}
+h1{font-size:20px;margin:0;letter-spacing:.3px}
+.sub{color:var(--muted);font-size:12px;margin-top:3px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel2);padding:8px 14px;border-radius:10px;transition:.15s}
+.btn:hover{border-color:#4663a7;background:#1d2c51}
+.btn.primary{background:linear-gradient(135deg,#5b8cff,#4873e8);border-color:transparent;font-weight:650;box-shadow:0 6px 18px rgba(91,140,255,.28)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:#7483a4;display:inline-block}
+.dot.on{background:var(--accent2);box-shadow:0 0 12px rgba(56,214,176,.85)}
+.dot.off{background:var(--danger);box-shadow:0 0 10px rgba(255,107,122,.6)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stat{background:linear-gradient(180deg,rgba(24,34,62,.9),rgba(18,26,49,.9));border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-height:88px}
+.stat .label{color:var(--muted);font-size:12px;margin-bottom:8px}
+.stat .value{font-size:19px;font-weight:700;line-height:1.3;word-break:break-all}
+.stat .value.small{font-size:15px}
+.stat .hint{font-size:11px;color:var(--muted);margin-top:5px}
+.grid{display:grid;grid-template-columns:1.08fr .92fr;gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px}
+.card{background:linear-gradient(180deg,rgba(24,34,62,.92),rgba(16,24,45,.95));border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 16px 40px rgba(0,0,0,.16)}
+.card h2{font-size:15px;margin:0 0 13px;display:flex;align-items:center;gap:8px}
+.card h2 .tag{font-size:10px;color:var(--muted);font-weight:400;border:1px solid var(--line);border-radius:6px;padding:2px 6px;margin-left:auto}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px}
+input,select,textarea{width:100%;background:#0c1428;border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none;transition:.15s}
+input:focus,select:focus,textarea:focus{border-color:#5b8cff;box-shadow:0 0 0 3px rgba(91,140,255,.14)}
+textarea{resize:vertical;min-height:84px;line-height:1.55}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.send-actions{display:flex;align-items:center;gap:10px;margin-top:14px}
+.result{font-size:12px;color:var(--muted);white-space:pre-wrap;word-break:break-all}
+.result.ok{color:var(--accent2)}.result.err{color:var(--danger)}
+.events{max-height:390px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
+.event{border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:rgba(12,20,40,.55);cursor:pointer;transition:.15s}
+.event:hover{border-color:#4461a0;background:rgba(20,32,62,.8)}
+.event .top{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;margin-bottom:5px}
+.event .text{font-size:13px;line-height:1.5;word-break:break-word}
+.event .meta{font-size:11px;color:#7183a9;margin-top:5px}
+.badge{font-size:10px;padding:2px 6px;border-radius:6px;background:#1b2b50;color:#9db6ff}
+.badge.at{background:rgba(56,214,176,.15);color:#7aeeda}
+.logs{max-height:260px;overflow:auto;margin:0;background:#081021;border:1px solid var(--line);border-radius:10px;padding:11px;font:11.5px/1.55 Consolas,"Cascadia Code",monospace;white-space:pre-wrap;word-break:break-all;color:#a9b9db}
+.list{max-height:230px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:rgba(12,20,40,.5);font-size:12px}
+.copy{border:1px solid var(--line);background:#101b35;border-radius:7px;padding:4px 8px;font-size:11px;color:#a9b9db}
+.copy:hover{border-color:#5b8cff;color:#fff}
+.empty{color:var(--muted);font-size:12px;text-align:center;padding:24px 8px}
+.overlay{position:fixed;inset:0;background:rgba(5,9,20,.86);backdrop-filter:blur(7px);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+.overlay.show{display:flex}
+.modal{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.modal h2{font-size:18px;margin:0 0 8px}
+.modal p{color:var(--muted);font-size:13px;line-height:1.7;margin:0 0 12px}
+.modal .btn{width:100%;margin-top:12px;padding:10px}
+.toast{position:fixed;right:20px;bottom:20px;background:#182a50;border:1px solid #4562a5;color:#e8eefc;padding:11px 15px;border-radius:11px;font-size:13px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:30;max-width:min(420px,calc(100vw - 40px))}
+.toast.show{opacity:1;transform:none}
+.toast.err{background:#3a1824;border-color:#874052}
+footer{margin-top:24px;color:#617391;font-size:11px;text-align:center;line-height:1.8}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.wrap{padding:14px 12px 40px}.stats{grid-template-columns:1fr 1fr}.row,.row3{grid-template-columns:1fr}.card{padding:14px}h1{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">Q</div>
+      <div><h1>QQ Bot Bridge 控制台</h1><div class="sub">官方 QQ 机器人 → OneBot v11 · 本机控制台</div></div>
+    </div>
+    <div class="actions">
+      <span class="pill"><span class="dot" id="headDot"></span><span id="headState">连接中…</span></span>
+      <button class="btn" id="refreshBtn">刷新</button>
+      <button class="btn" id="logoutBtn">退出</button>
+    </div>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><div class="label">官方机器人网关</div><div class="value" id="gatewayState">—</div><div class="hint" id="lastError"></div></div>
+    <div class="stat"><div class="label">机器人</div><div class="value small" id="botName">—</div><div class="hint" id="botId"></div></div>
+    <div class="stat"><div class="label">OneBot 客户端</div><div class="value" id="clients">—</div><div class="hint" id="uptime"></div></div>
+    <div class="stat"><div class="label">事件 / 动作</div><div class="value small" id="counters">—</div><div class="hint" id="lastAction"></div></div>
+    <div class="stat"><div class="label">OneBot WebSocket</div><div class="value small" id="wsEndpoint">—</div><div class="hint">正向 WS</div></div>
+    <div class="stat"><div class="label">OneBot HTTP API</div><div class="value small" id="httpEndpoint">—</div><div class="hint">POST /&lt;action&gt;</div></div>
+    <div class="stat"><div class="label">反向 WebSocket</div><div class="value" id="reverseCount">—</div><div class="hint">主动外连客户端</div></div>
+    <div class="stat"><div class="label">操控网页</div><div class="value small" id="webuiEndpoint">—</div><div class="hint">仅本机监听</div></div>
+  </section>
+
+  <div class="grid">
+    <div class="col">
+      <section class="card">
+        <h2>发送消息 <span class="tag">OneBot send_group_msg / send_private_msg</span></h2>
+        <div class="row">
+          <div><label>目标类型</label><select id="scope"><option value="group">群聊</option><option value="private">私聊</option></select></div>
+          <div><label>目标 ID（可从下方列表复制）</label><input id="target" list="targetOptions" placeholder="群 ID 或用户 ID"></div>
+        </div>
+        <datalist id="targetOptions"></datalist>
+        <label>文本内容</label>
+        <textarea id="text" placeholder="输入要发送的消息…"></textarea>
+        <label>可选：图片 URL（http/https）</label>
+        <input id="imageUrl" placeholder="https://example.com/image.png">
+        <div class="send-actions">
+          <button class="btn primary" id="sendBtn">发送</button>
+          <span class="result" id="sendResult"></span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>最近收到的消息 <span class="tag" id="eventHint"></span></h2>
+        <div class="events" id="events"><div class="empty">暂无事件</div></div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card">
+        <h2>连接与日志 <span class="tag">logs/bridge.log</span></h2>
+        <pre class="logs" id="logs">加载中…</pre>
+        <div class="actions" style="margin-top:10px"><button class="btn" id="logRefresh">刷新日志</button><button class="btn" id="logBottom">跳到末尾</button></div>
+      </section>
+
+      <section class="card">
+        <h2>已知群与用户 <span class="tag">OpenID 派生 ID</span></h2>
+        <label>群</label><div class="list" id="groupList"><div class="empty">暂无群</div></div>
+        <label style="margin-top:14px">用户</label><div class="list" id="userList"><div class="empty">暂无用户</div></div>
+      </section>
+
+      <section class="card">
+        <h2>高级：调用 OneBot 动作 <span class="tag">POST /api/action</span></h2>
+        <textarea id="actionJson" style="min-height:74px">{"action":"get_group_list","params":{}}</textarea>
+        <div class="send-actions"><button class="btn" id="actionBtn">执行</button><span class="result" id="actionResult"></span></div>
+      </section>
+    </div>
+  </div>
+  <footer>默认仅监听 127.0.0.1。访问令牌保存在当前浏览器会话中；不要将控制台端口暴露到公网。<br>OneBot 客户端使用 3001（WS）/ 3000（HTTP），本页面使用 3002。</footer>
+</div>
+
+<div class="overlay" id="loginOverlay">
+  <div class="modal">
+    <h2>登录控制台</h2>
+    <p>请输入本机 <code>config.toml</code> 中 <code>[server].token</code>（或 [webui].token）作为访问令牌。</p>
+    <label>访问令牌</label>
+    <input id="tokenInput" type="password" placeholder="粘贴 token" autocomplete="off">
+    <button class="btn primary" id="loginBtn">进入控制台</button>
+    <div class="result err" id="loginError"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let token = sessionStorage.getItem("qqbot_web_token") || "";
+let eventsCache = [];
+let lastOverview = null;
+
+function showToast(message, isError=false) {
+  const el = $("toast"); el.textContent = message; el.className = "toast show" + (isError ? " err" : "");
+  clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+}
+function showLogin() { $("loginOverlay").classList.add("show"); setTimeout(() => $("tokenInput").focus(), 50); }
+function hideLogin() { $("loginOverlay").classList.remove("show"); }
+async function api(path, options={}) {
+  const headers = {"Content-Type":"application/json", ...(options.headers || {})};
+  if (token) headers["X-WebUI-Token"] = token;
+  let resp;
+  try { resp = await fetch(path, {...options, headers}); } catch (e) { throw new Error("无法连接桥接服务"); }
+  let data = null; try { data = await resp.json(); } catch (e) { data = {ok:false, error:"响应格式错误"}; }
+  if (resp.status === 401) { showLogin(); throw new Error("未登录或令牌已失效"); }
+  if (!resp.ok) throw new Error(data.error || data.message || ("HTTP " + resp.status));
+  return data;
+}
+function fmtTime(t) { return t ? new Date(t * 1000).toLocaleTimeString("zh-CN", {hour12:false}) : "—"; }
+function fmtUptime(sec) { sec = Math.max(0, Math.floor(sec || 0)); const d = Math.floor(sec/86400), h = Math.floor(sec%86400/3600), m = Math.floor(sec%3600/60), s = sec%60; return (d?d+"天 ":"") + String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0"); }
+function renderOverview(o) {
+  lastOverview = o;
+  const on = !!o.online;
+  $("headDot").className = "dot " + (on ? "on" : "off");
+  $("headState").textContent = on ? "网关在线" : "网关离线";
+  $("gatewayState").textContent = on ? "在线" : "离线";
+  $("lastError").textContent = o.last_error || (on ? "token 有效" : "等待重连");
+  $("botName").textContent = o.bot_name || "—";
+  $("botId").textContent = "ID: " + (o.bot_id || "—");
+  $("clients").textContent = String(o.clients ?? 0);
+  $("uptime").textContent = "已运行 " + fmtUptime(o.uptime_seconds);
+  $("counters").textContent = (o.stats?.events ?? 0) + " 条事件 / " + ((o.stats?.actions_ok ?? 0) + (o.stats?.actions_failed ?? 0)) + " 次动作";
+  $("lastAction").textContent = o.stats?.last_action ? "最近动作: " + o.stats.last_action : "等待动作";
+  const host = o.onebot_host || "127.0.0.1";
+  $("wsEndpoint").textContent = host + ":" + o.onebot_ws_port;
+  $("httpEndpoint").textContent = host + ":" + o.onebot_http_port;
+  $("reverseCount").textContent = String(o.reverse_ws_count ?? 0);
+  $("webuiEndpoint").textContent = host + ":" + o.webui_port;
+}
+function renderTargets(groups, users) {
+  const datalist = $("targetOptions"); datalist.innerHTML = "";
+  const scope = $("scope").value;
+  const rows = scope === "group" ? (groups || []) : (users || []);
+  rows.forEach((x) => {
+    const opt = document.createElement("option");
+    opt.value = scope === "group" ? x.group_id : x.user_id;
+    opt.label = scope === "group" ? (x.group_name || "") : (x.nickname || "");
+    datalist.appendChild(opt);
+  });
+  const render = (items, idKey, labelKey, emptyText) => {
+    const el = idKey === "group_id" ? $("groupList") : $("userList");
+    if (!items || !items.length) { el.innerHTML = '<div class="empty">' + emptyText + '</div>'; return; }
+    el.innerHTML = items.map((x) => '<div class="item"><span title="' + esc(x[idKey]) + '">' + esc(x[labelKey] || "") + ' <span style="color:#7183a9">· ' + esc(x[idKey]) + '</span></span><button class="copy" data-copy="' + esc(x[idKey]) + '">复制</button></div>').join("");
+  };
+  render(groups, "group_id", "group_name", "暂无群");
+  render(users, "user_id", "nickname", "暂无用户");
+}
+function renderEvents(items) {
+  eventsCache = items || [];
+  const el = $("events");
+  $("eventHint").textContent = eventsCache.length ? eventsCache.length + " 条" : "";
+  if (!eventsCache.length) { el.innerHTML = '<div class="empty">暂无事件</div>'; return; }
+  el.innerHTML = eventsCache.map((ev, idx) => {
+    const badge = ev.to_me ? '<span class="badge at">@我</span>' : '<span class="badge">' + esc(ev.message_type || "消息") + '</span>';
+    const target = ev.message_type === "group" ? ("群 " + ev.group_id) : ("私聊 " + ev.user_id);
+    return '<div class="event" data-idx="' + idx + '"><div class="top"><span>' + fmtTime(ev.time) + ' · ' + esc(ev.sender || "") + ' ' + badge + '</span><span>' + esc(target) + '</span></div><div class="text">' + esc(ev.text || "[空消息]") + '</div><div class="meta">' + esc(ev.official_type || "") + ' · message_id=' + esc(ev.message_id || "") + '</div></div>';
+  }).join("");
+}
+async function loadOverview() {
+  const data = await api("/api/overview");
+  renderOverview(data);
+  renderTargets(data.groups || [], data.users || []);
+}
+async function loadEvents() {
+  const data = await api("/api/events?limit=60");
+  renderEvents(data.events || []);
+}
+async function loadLogs() {
+  const data = await api("/api/logs?lines=200");
+  const el = $("logs"); const stick = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+  el.textContent = (data.lines || []).join("\n") || "暂无日志";
+  if (stick) el.scrollTop = el.scrollHeight;
+}
+async function refreshAll(silent=false) {
+  try {
+    await loadOverview(); await Promise.all([loadEvents(), loadLogs()]);
+    if (!silent) showToast("已刷新");
+  } catch (e) { if (!silent) showToast(e.message || "刷新失败", true); }
+}
+async function sendMessage() {
+  const btn = $("sendBtn"); const status = $("sendResult");
+  const payload = {scope: $("scope").value, target: $("target").value.trim(), text: $("text").value, image_url: $("imageUrl").value.trim()};
+  if (!payload.target) { status.className = "result err"; status.textContent = "请填写目标 ID"; return; }
+  if (!payload.text && !payload.image_url) { status.className = "result err"; status.textContent = "请输入文本或图片 URL"; return; }
+  btn.disabled = true; status.className = "result"; status.textContent = "发送中…";
+  try {
+    const data = await api("/api/send", {method:"POST", body:JSON.stringify(payload)});
+    if (data.success) {
+      status.className = "result ok"; status.textContent = "已发送 · message_id=" + (data.data?.message_id ?? "—");
+      $("text").value = ""; $("imageUrl").value = ""; showToast("消息已发送"); setTimeout(refreshAll, 800);
+    } else { status.className = "result err"; status.textContent = (data.error || "发送失败") + (data.retcode ? " (retcode " + data.retcode + ")" : ""); }
+  } catch (e) { status.className = "result err"; status.textContent = e.message || "发送失败"; }
+  finally { btn.disabled = false; }
+}
+async function runAction() {
+  const status = $("actionResult");
+  let body; try { body = JSON.parse($("actionJson").value); } catch (e) { status.className = "result err"; status.textContent = "JSON 格式错误"; return; }
+  status.className = "result"; status.textContent = "执行中…";
+  try {
+    const data = await api("/api/action", {method:"POST", body:JSON.stringify(body)});
+    status.className = "result " + (data.status === "ok" ? "ok" : "err");
+    status.textContent = data.status === "ok" ? ("成功 · " + JSON.stringify(data.data).slice(0, 180)) : (data.message || "失败");
+    showToast(data.status === "ok" ? "动作执行成功" : "动作执行失败", data.status !== "ok"); setTimeout(refreshAll, 800);
+  } catch (e) { status.className = "result err"; status.textContent = e.message; }
+}
+$("refreshBtn").addEventListener("click", () => refreshAll());
+$("logRefresh").addEventListener("click", loadLogs);
+$("logBottom").addEventListener("click", () => { const el = $("logs"); el.scrollTop = el.scrollHeight; });
+$("sendBtn").addEventListener("click", sendMessage);
+$("actionBtn").addEventListener("click", runAction);
+$("scope").addEventListener("change", () => { if (lastOverview) renderTargets(lastOverview.groups || [], lastOverview.users || []); $("target").value = ""; });
+$("events").addEventListener("click", (e) => {
+  const row = e.target.closest(".event"); if (!row) return; const ev = eventsCache[Number(row.dataset.idx)]; if (!ev) return;
+  const scope = ev.message_type === "group" ? "group" : "private"; $("scope").value = scope;
+  $("target").value = String(scope === "group" ? (ev.group_id || "") : (ev.user_id || ""));
+  if (lastOverview) renderTargets(lastOverview.groups || [], lastOverview.users || []);
+  $("text").focus(); showToast("已填入目标 " + $("target").value);
+});
+document.addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-copy]"); if (!btn) return;
+  const value = btn.dataset.copy;
+  try { await navigator.clipboard.writeText(value); showToast("已复制 " + value); }
+  catch (err) { const ta = document.createElement("textarea"); ta.value = value; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); showToast("已复制 " + value); }
+});
+$("logoutBtn").addEventListener("click", () => { token = ""; sessionStorage.removeItem("qqbot_web_token"); showLogin(); });
+$("loginBtn").addEventListener("click", async () => {
+  const value = $("tokenInput").value.trim(); $("loginError").textContent = "";
+  try {
+    const data = await api("/api/login", {method:"POST", body:JSON.stringify({token:value})});
+    if (!data.ok) throw new Error(data.error || "令牌错误");
+    token = value; sessionStorage.setItem("qqbot_web_token", token); hideLogin(); await refreshAll(true); showToast("登录成功");
+  } catch (e) { $("loginError").textContent = e.message || "登录失败"; }
+});
+$("tokenInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("loginBtn").click(); });
+hideLogin();
+if (!token) showLogin(); else refreshAll(true);
+setInterval(() => { if (token && !document.hidden) { loadOverview().catch(()=>{}); loadEvents().catch(()=>{}); } }, 5000);
+setInterval(() => { if (token && !document.hidden) loadLogs().catch(()=>{}); }, 10000);
+</script>
+</body>
+</html>

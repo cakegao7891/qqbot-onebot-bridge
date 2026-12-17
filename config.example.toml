@@ -1,0 +1,56 @@
+# QQBotBridge — QQ 官方机器人 / OneBot v11 桥 + Web 控制台
+# 复制本文件为 config.toml 并填写。config.toml 永远不要提交到仓库。
+
+[qqbot]
+# 必填：QQ 开放平台机器人 AppID / AppSecret
+appid = ""
+secret = ""
+
+# 正式环境固定为 https://api.bot.qq.com
+api_base = "https://api.bot.qq.com"
+token_url = "https://api.bot.qq.com/app/getAppAccessToken"
+
+# 可选：机器人数字 ID；留空则使用 READY 事件中的实际 ID
+bot_id = ""
+sandbox = false
+
+[server]
+# OneBot v11 正向 WebSocket（兼容 NapCat 适配器）
+host = "127.0.0.1"
+port = 3001
+# OneBot / WebUI 共用访问令牌。生产环境请改成足够长的随机字符串。
+token = "change-this-to-a-long-random-token"
+
+[onebot]
+# OneBot v11 HTTP API：POST http://127.0.0.1:3000/<action>
+http_port = 3000
+# 可选：反向 WebSocket 地址列表
+reverse_ws_urls = []
+reverse_ws_reconnect_seconds = 5
+
+[webui]
+# 本机操控网页：http://127.0.0.1:3002
+host = "127.0.0.1"
+port = 3002
+# 留空则复用 [server].token；也可以单独设置 WebUI 令牌
+token = ""
+
+[bridge]
+data_dir = "data"
+passive_reply_seconds = 290
+request_timeout = 30
+
+[log]
+level = "INFO"
+
+[integration]
+# 可选：自动把 MaiBot 的 qq_account 同步为官方机器人 ID
+maibot_config = ""
+update_maibot_account = false
+
+# 官方 OpenID 不是 QQ 群号。可以给常用群/用户起一个稳定的数字别名。
+[aliases.groups]
+# "900001" = "GROUP_OPENID_HERE"
+
+[aliases.users]
+# "900002" = "USER_OPENID_HERE"
