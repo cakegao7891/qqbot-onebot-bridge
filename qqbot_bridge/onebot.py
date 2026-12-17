@@ -61,7 +61,7 @@ class ActionHandler:
         if action == "get_version_info":
             return {
                 "app_name": "qqbot-napcat-bridge",
-                "app_version": "1.0.0",
+                "app_version": "1.1.0",
                 "protocol_version": "v11",
                 "qqnt_version": "official-bot",
             }
